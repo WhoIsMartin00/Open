@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Proposal for Tumpale</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #ffebf3;
+            background-image: radial-gradient(#ff9ec0 2px, transparent 2px), 
+                              radial-gradient(#ff9ec0 2px, transparent 2px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Floating hearts animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            color: #ff4081;
+            z-index: 0;
+            animation: float 5s infinite ease-in-out;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(255, 64, 129, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            border: 8px solid #ff4081;
+            overflow: hidden;
+        }
+        
+        h1 {
+            color: #ff4081;
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #ffcddc;
+        }
+        
+        .name {
+            color: #d81b60;
+            font-size: 3.2rem;
+            display: block;
+            margin: 15px 0;
+            text-shadow: 2px 2px 0 #ffcddc;
+            font-family: 'Brush Script MT', cursive;
+        }
+        
+        .subtitle {
+            color: #880e4f;
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+        }
+        
+        .valentine-graphic {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            background: linear-gradient(45deg, #ff4081, #ff79b0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(255, 64, 129, 0.4);
+        }
+        
+        .valentine-graphic i {
+            font-size: 100px;
+            color: white;
+        }
+        
+        .valentine-graphic::before, .valentine-graphic::after {
+            content: '';
+            position: absolute;
+            background-color: #ff4081;
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        .valentine-graphic::before {
+            width: 180px;
+            height: 180px;
+            top: -10px;
+            left: -10px;
+            opacity: 0.7;
+        }
+        
+        .valentine-graphic::after {
+            width: 160px;
+            height: 160px;
+            bottom: -10px;
+            right: -10px;
+            opacity: 0.5;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 18px 45px;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #yesBtn {
+            background: linear-gradient(to right, #ff4081, #ff79b0);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 64, 129, 0.4);
+            z-index: 10;
+        }
+        
+        #yesBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 25px rgba(255, 64, 129, 0.6);
+        }
+        
+        #noBtn {
+            background: linear-gradient(to right, #b0bec5, #78909c);
+            color: white;
+            box-shadow: 0 8px 20px rgba(120, 144, 156, 0.4);
+            position: relative;
+            transition: all 0.1s ease;
+        }
+        
+        .balloon {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            background: #ff4081;
+            border-radius: 50%;
+            z-index: 0;
+            opacity: 0.7;
+        }
+        
+        .balloon::before {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 40px;
+            background-color: #ff4081;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .balloon:nth-child(2n) {
+            background-color: #ff79b0;
+            width: 50px;
+            height: 70px;
+        }
+        
+        .balloon:nth-child(3n) {
+            background-color: #ffcddc;
+            width: 40px;
+            height: 60px;
+        }
+        
+        /* Second page (response) */
+        .response-page {
+            display: none;
+        }
+        
+        .message-box {
+            background: linear-gradient(135deg, #ffcddc, #ffebf3);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 25px rgba(255, 64, 129, 0.2);
+            border: 5px solid #ff4081;
+        }
+        
+        .message-box h2 {
+            color: #d81b60;
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+        }
+        
+        .message-text {
+            font-size: 1.8rem;
+            color: #880e4f;
+            line-height: 1.6;
+        }
+        
+        .emoji {
+            font-size: 2.2rem;
+            margin: 0 5px;
+        }
+        
+        .heart-emojis {
+            font-size: 3rem;
+            letter-spacing: 15px;
+            margin: 30px 0;
+            color: #ff4081;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .name {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .valentine-graphic {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .valentine-graphic i {
+                font-size: 70px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            button {
+                width: 80%;
+                padding: 15px 30px;
+                font-size: 1.5rem;
+            }
+            
+            .message-box h2 {
+                font-size: 2rem;
+            }
+            
+            .message-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .name {
+                font-size: 2rem;
+            }
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: #880e4f;
+            font-size: 1rem;
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts -->
+    <div id="hearts-container"></div>
+    
+    <!-- Balloons -->
+    <div id="balloons-container"></div>
+    
+    <!-- Main page -->
+    <div class="container" id="proposal-page">
+        <h1>Will you be my Valentine,</h1>
+        <span class="name">Tumpale Mwalwanda?</span>
+        <p class="subtitle">This Valentine's Day wouldn't be complete without you! 💖</p>
+        
+        <div class="valentine-graphic">
+            <i class="fas fa-heart"></i>
+        </div>
+        
+        <p class="subtitle">I would be the luckiest person if you said YES! 🌹</p>
+        
+        <div class="buttons">
+            <button id="yesBtn">YES! 💝</button>
+            <button id="noBtn">NO 😢</button>
+        </div>
+        
+        <footer>Made with ❤️ for the most special person</footer>
+    </div>
+    
+    <!-- Response page (hidden initially) -->
+    <div class="container response-page" id="response-page">
+        <div class="message-box">
+            <h2>You've made me the happiest! 🥰</h2>
+            <div class="heart-emojis">💖❤️💕💘💓</div>
+            <p class="message-text">
+                I knew you would say yes, baby! 💖<br><br>
+                I love you so much! ❤️ Every moment with you is magical ✨ and I'm so grateful to have you in my life. 🌟<br><br>
+                I can't wait for Valentine's Day! 🥂 It's going to be perfect because I'll be with you. 💑<br><br>
+                You mean everything to me! 💝
+            </p>
+            <div class="heart-emojis">💌🌹🎉🎈🥳</div>
+        </div>
+        <footer>Our Valentine's Day is going to be amazing! 🥰</footer>
+    </div>
+
+    <script>
+        // Create floating hearts
+        const heartsContainer = document.getElementById('hearts-container');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = `${Math.random() * 100}vw`;
+            heart.style.top = `${Math.random() * 100}vh`;
+            heart.style.fontSize = `${Math.random() * 20 + 15}px`;
+            heart.style.animationDuration = `${Math.random() * 5 + 3}s`;
+            heart.style.opacity = `${Math.random() * 0.5 + 0.5}`;
+            heartsContainer.appendChild(heart);
+        }
+        
+        // Create balloons
+        const balloonsContainer = document.getElementById('balloons-container');
+        for (let i = 0; i < 15; i++) {
+            const balloon = document.createElement('div');
+            balloon.classList.add('balloon');
+            balloon.style.left = `${Math.random() * 100}vw`;
+            balloon.style.top = `${Math.random() * 100 + 100}vh`;
+            balloon.style.animation = `float ${Math.random() * 10 + 5}s infinite ease-in-out`;
+            balloonsContainer.appendChild(balloon);
+        }
+        
+        // Get buttons
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const proposalPage = document.getElementById('proposal-page');
+        const responsePage = document.getElementById('response-page');
+        
+        // No button movement logic
+        noBtn.addEventListener('mouseover', function() {
+            moveNoButton();
+        });
+        
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveNoButton();
+        });
+        
+        noBtn.addEventListener('click', function() {
+            moveNoButton();
+        });
+        
+        function moveNoButton() {
+            const containerWidth = proposalPage.offsetWidth;
+            const containerHeight = proposalPage.offsetHeight;
+            const buttonWidth = noBtn.offsetWidth;
+            const buttonHeight = noBtn.offsetHeight;
+            
+            // Calculate random position within container bounds
+            const maxX = containerWidth - buttonWidth - 40;
+            const maxY = containerHeight - buttonHeight - 40;
+            
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+            
+            // Apply new position
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            
+            // Add a little shake effect
+            noBtn.style.transform = `rotate(${Math.random() * 20 - 10}deg)`;
+        }
+        
+        // Yes button logic
+        yesBtn.addEventListener('click', function() {
+            // Trigger confetti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4081', '#ff79b0', '#ffcddc', '#d81b60']
+            });
+            
+            // Additional balloon effect
+            setTimeout(() => {
+                confetti({
+                    particleCount: 100,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4081', '#ff79b0', '#ffcddc', '#d81b60']
+                });
+            }, 250);
+            
+            setTimeout(() => {
+                confetti({
+                    particleCount: 100,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4081', '#ff79b0', '#ffcddc', '#d81b60']
+                });
+            }, 500);
+            
+            // Show response page after a delay
+            setTimeout(() => {
+                proposalPage.style.display = 'none';
+                responsePage.style.display = 'block';
+                
+                // More confetti when showing response
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 200,
+                        spread: 100,
+                        origin: { y: 0.5 }
+                    });
+                }, 300);
+            }, 1500);
+        });
+        
+        // Make sure the page is HTTPS compatible
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            console.log("For full HTTPS compatibility, this page should be served over HTTPS");
+        }
+    </script>
+</body>
+</html>
